@@ -729,6 +729,68 @@ class SlimTrackRepository(
         return entity.copy(id = id)
     }
 
+    suspend fun exportAllDataToJson(): String {
+        val profile = profileStore.profileFlow.first()
+        val settings = settingsStore.settingsFlow.first()
+        val payload = SlimTrackBackupPayload(
+            schemaVersion = 1,
+            exportedAtIso = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
+            profile = ProfileBackupDto.from(profile),
+            settings = SettingsBackupDto.from(settings),
+            meals = dao.getAllMeals(),
+            drinks = dao.getAllDrinks(),
+            exercises = dao.getAllExercises(),
+            weightLogs = dao.getAllWeightLogs(),
+            inBodyRecords = dao.getAllInBody(),
+            adviceLogs = dao.getAllAdvice()
+        )
+        return SlimTrackBackupCodec.encode(payload)
+    }
+
+    suspend fun importAllDataFromJson(jsonText: String): BackupImportSummary {
+        val payload = SlimTrackBackupCodec.decode(jsonText)
+        require(payload.schemaVersion >= 1) { "지원하지 않는 백업 JSON 형식입니다." }
+
+        dao.clearAllMeals()
+        dao.clearAllDrinks()
+        dao.clearAllExercises()
+        dao.clearAllWeightLogs()
+        dao.clearAllInBody()
+        dao.clearAllAdvice()
+
+        payload.meals.forEach { dao.insertMeal(it.copy(id = 0)) }
+        payload.drinks.forEach { dao.insertDrink(it.copy(id = 0)) }
+        if (payload.exercises.isNotEmpty()) {
+            dao.upsertExercises(payload.exercises)
+        }
+        payload.weightLogs.forEach { dao.upsertWeightLog(it.copy(id = 0)) }
+        payload.inBodyRecords.forEach { dao.upsertInBody(it.copy(id = 0)) }
+        payload.adviceLogs.forEach { dao.insertAdvice(it.copy(id = 0)) }
+
+        var profileRestored = false
+        payload.profile?.let {
+            profileStore.saveProfile(it.toUserProfile())
+            profileRestored = true
+        }
+        var settingsRestored = false
+        payload.settings?.let {
+            settingsStore.updateSettings(it.toAppSettings())
+            settingsRestored = true
+        }
+        ensureSeedInBodyExists()
+
+        return BackupImportSummary(
+            mealsCount = payload.meals.size,
+            drinksCount = payload.drinks.size,
+            exercisesCount = payload.exercises.size,
+            weightLogsCount = payload.weightLogs.size,
+            inBodyCount = payload.inBodyRecords.size,
+            adviceCount = payload.adviceLogs.size,
+            profileRestored = profileRestored,
+            settingsRestored = settingsRestored
+        )
+    }
+
     private data class FiveTuple(
         val meals: List<MealEntity>,
         val drinks: List<DrinkEntity>,

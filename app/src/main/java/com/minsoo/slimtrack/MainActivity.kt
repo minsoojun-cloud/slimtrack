@@ -191,6 +191,22 @@ fun SlimTrackRoot(
         }
     }
 
+    val exportJsonLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            viewModel.exportDataToUri(activity, uri)
+        }
+    }
+
+    val importJsonLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.importDataFromUri(activity, uri)
+        }
+    }
+
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val healthConnectPermissionLauncher = rememberLauncherForActivityResult(
         contract = PermissionController.createRequestPermissionResultContract()
@@ -352,6 +368,13 @@ fun SlimTrackRoot(
                                 app.healthConnectRepository.requiredPermissions
                             )
                         }
+                    },
+                    backupStatusMessage = statusMessage,
+                    onExportJsonClick = {
+                        exportJsonLauncher.launch("slimtrack-backup-${dash.today}.json")
+                    },
+                    onImportJsonClick = {
+                        importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                     },
                     modifier = Modifier.padding(innerPadding)
                 )

@@ -329,4 +329,31 @@ class SlimTrackDomainTest {
         assertThat(series.isTodayOnTrack).isTrue()
         assertThat(series.dailyPoints).hasSize(10) // Nov 9 .. Nov 18 inclusive
     }
+
+    @Test
+    fun `beverage presets exclude removed drinks and JSON backup codec round-trips cleanly`() {
+        val presetIds = com.minsoo.slimtrack.data.db.DailyBeveragePreset.presets.map { it.id }
+        assertThat(presetIds).containsExactly("AMERICANO", "PROTEIN_SHAKE")
+
+        val payload = com.minsoo.slimtrack.data.repo.SlimTrackBackupPayload(
+            schemaVersion = 1,
+            exportedAtIso = "2026-12-02T09:00:00",
+            profile = com.minsoo.slimtrack.data.repo.ProfileBackupDto.from(UserProfile(startWeightKg = 98.9)),
+            settings = com.minsoo.slimtrack.data.repo.SettingsBackupDto.from(com.minsoo.slimtrack.data.prefs.AppSettings(fontScalePercent = 135)),
+            meals = listOf(
+                com.minsoo.slimtrack.data.db.MealEntity(1, "2026-12-02", "LUNCH", "", "[]", 650, 42f, 55f, 18f, 1.0f, "닭가슴살 덮밥")
+            ),
+            drinks = listOf(
+                com.minsoo.slimtrack.data.db.DrinkEntity(1, "2026-12-02", "SOJU", "소주 1병", 360, 16.5f, 328)
+            )
+        )
+        val encoded = com.minsoo.slimtrack.data.repo.SlimTrackBackupCodec.encode(payload)
+        val decoded = com.minsoo.slimtrack.data.repo.SlimTrackBackupCodec.decode(encoded)
+        assertThat(decoded.meals).hasSize(1)
+        assertThat(decoded.meals.first().totalKcal).isEqualTo(650)
+        assertThat(decoded.drinks).hasSize(1)
+        assertThat(decoded.drinks.first().kcal).isEqualTo(328)
+        assertThat(decoded.profile?.startWeightKg).isEqualTo(98.9)
+        assertThat(decoded.settings?.fontScalePercent).isEqualTo(135)
+    }
 }

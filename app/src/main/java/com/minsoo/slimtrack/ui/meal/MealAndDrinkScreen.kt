@@ -322,7 +322,7 @@ fun MealAndDrinkScreen(
                     }
                 }
 
-                // Quick 1-Tap Daily Beverage Bar (커피, 우롱차, 프로틴 음료, 라떼, 제로음료, 두유)
+                // Quick 1-Tap Daily Beverage Bar (아메리카노, 프로틴 음료)
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                     shape = RoundedCornerShape(8.dp),
@@ -333,7 +333,7 @@ fun MealAndDrinkScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "☕ 일상 음료 원터치 빠른 기록 (커피 · 우롱차 · 프로틴 음료 등)",
+                            text = "☕ 일상 음료 원터치 빠른 기록 (아메리카노 · 프로틴 음료)",
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
@@ -341,9 +341,7 @@ fun MealAndDrinkScreen(
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
-                        val bevRow1 = DailyBeveragePreset.presets.take(3)
-                        val bevRow2 = DailyBeveragePreset.presets.drop(3)
-                        listOf(bevRow1, bevRow2).forEach { rowPresets ->
+                        DailyBeveragePreset.presets.chunked(3).forEach { rowPresets ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -574,33 +572,11 @@ fun MealAndDrinkScreen(
                     }
                 }
 
-                // Quick Preset Tiles: sets Unit Mode ("잔" or "병"), Unit Volume (ml), and Count!
+                // Quick Preset Tiles: 1병/캔, 2병/캔 (1잔/2잔/3잔 빠른 버튼 제거)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    QuickVolumeTile(
-                        topLabel = "1잔",
-                        mlValue = selectedDrinkPreset.unitVolumeMl,
-                        selected = drinkUnitMode == "잔" && drinkCountText == "1",
-                        onClick = {
-                            drinkUnitMode = "잔"
-                            drinkUnitVolumeMl = selectedDrinkPreset.unitVolumeMl.toString()
-                            drinkCountText = "1"
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                    QuickVolumeTile(
-                        topLabel = "3잔",
-                        mlValue = selectedDrinkPreset.unitVolumeMl,
-                        selected = drinkUnitMode == "잔" && drinkCountText == "3",
-                        onClick = {
-                            drinkUnitMode = "잔"
-                            drinkUnitVolumeMl = selectedDrinkPreset.unitVolumeMl.toString()
-                            drinkCountText = "3"
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
                     QuickVolumeTile(
                         topLabel = "1병/캔",
                         mlValue = selectedDrinkPreset.bottleVolumeMl,

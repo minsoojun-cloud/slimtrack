@@ -147,4 +147,38 @@ interface AppDao {
 
     @Query("SELECT * FROM advice_logs ORDER BY createdAtEpochMs DESC LIMIT 1")
     fun observeLatestAdvice(): Flow<AdviceEntity?>
+
+    // Full Backup Export / Import Helpers
+    @Query("SELECT * FROM meals ORDER BY dateIso ASC, createdAtEpochMs ASC")
+    suspend fun getAllMeals(): List<MealEntity>
+
+    @Query("SELECT * FROM drinks ORDER BY dateIso ASC, createdAtEpochMs ASC")
+    suspend fun getAllDrinks(): List<DrinkEntity>
+
+    @Query("SELECT * FROM inbody_records ORDER BY measuredAtIso ASC")
+    suspend fun getAllInBody(): List<InBodyEntity>
+
+    @Query("SELECT * FROM exercises ORDER BY dateIso ASC")
+    suspend fun getAllExercises(): List<ExerciseEntity>
+
+    @Query("SELECT * FROM advice_logs ORDER BY createdAtEpochMs ASC")
+    suspend fun getAllAdvice(): List<AdviceEntity>
+
+    @Query("DELETE FROM meals")
+    suspend fun clearAllMeals()
+
+    @Query("DELETE FROM drinks")
+    suspend fun clearAllDrinks()
+
+    @Query("DELETE FROM inbody_records")
+    suspend fun clearAllInBody()
+
+    @Query("DELETE FROM weight_logs")
+    suspend fun clearAllWeightLogs()
+
+    @Query("DELETE FROM exercises")
+    suspend fun clearAllExercises()
+
+    @Query("DELETE FROM advice_logs")
+    suspend fun clearAllAdvice()
 }

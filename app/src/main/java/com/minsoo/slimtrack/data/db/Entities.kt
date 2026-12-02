@@ -45,7 +45,6 @@ data class DailyBeveragePreset(
 
         val presets: List<DailyBeveragePreset> = listOf(
             DailyBeveragePreset("AMERICANO", "아메리카노(블랙커피)", "☕", "1잔(355ml)", 10, 0.5f, 2f, 0f),
-            DailyBeveragePreset("OOLONG_TEA", "우롱차/녹차", "🍵", "1병/1잔(500ml)", 0, 0f, 0f, 0f),
             // User's exact protein drink bottle (375ml): 41 kcal, protein 7.9g, fat 0g, carbs 2.3g, BCAA 1000mg, Collagen 6000mg
             DailyBeveragePreset(
                 id = "PROTEIN_SHAKE",
@@ -56,10 +55,7 @@ data class DailyBeveragePreset(
                 proteinGrams = 7.9f,
                 carbsGrams = 2.3f,
                 fatGrams = 0f
-            ),
-            DailyBeveragePreset("CAFE_LATTE", "카페라떼(무가당)", "🥛", "1잔(355ml)", 140, 7f, 10f, 7f),
-            DailyBeveragePreset("ZERO_DRINK", "제로 탄산/이온음료", "🥤", "1캔(355ml)", 0, 0f, 0f, 0f),
-            DailyBeveragePreset("SOY_MILK", "무가당 두유", "🫘", "1팩(190ml)", 95, 7f, 4f, 5f)
+            )
         )
     }
 }
@@ -74,6 +70,7 @@ data class FoodItemEntry(
     val fatGrams: Float = 0f
 )
 
+@Serializable
 @Entity(
     tableName = "meals",
     indices = [Index(value = ["dateIso"])]
@@ -94,6 +91,7 @@ data class MealEntity(
     val createdAtEpochMs: Long = System.currentTimeMillis()
 )
 
+@Serializable
 @Entity(
     tableName = "drinks",
     indices = [Index(value = ["dateIso"])]
@@ -109,6 +107,7 @@ data class DrinkEntity(
     val createdAtEpochMs: Long = System.currentTimeMillis()
 )
 
+@Serializable
 @Entity(
     tableName = "inbody_records",
     indices = [Index(value = ["measuredAtIso"], unique = true)]
@@ -130,6 +129,7 @@ data class InBodyEntity(
     val source: String = "OCR"    // HC, OCR, MANUAL, SEED
 )
 
+@Serializable
 @Entity(
     tableName = "weight_logs",
     indices = [
@@ -147,6 +147,7 @@ data class WeightLogEntity(
     val hcRecordId: String? = null
 )
 
+@Serializable
 @Entity(
     tableName = "exercises",
     indices = [Index(value = ["dateIso"])]
@@ -162,6 +163,7 @@ data class ExerciseEntity(
     val source: String = "HC"     // HC, MANUAL
 )
 
+@Serializable
 @Entity(
     tableName = "advice_logs",
     indices = [Index(value = ["dateIso"])]

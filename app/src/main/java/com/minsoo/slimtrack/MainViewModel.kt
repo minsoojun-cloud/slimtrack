@@ -526,6 +526,38 @@ class MainViewModel(
         repository.secretStore.setGeminiApiKey(key)
     }
 
+    fun exportDataToUri(context: Context, uri: Uri) {
+        viewModelScope.launch {
+            runCatching {
+                val jsonText = repository.exportAllDataToJson()
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(jsonText.toByteArray(Charsets.UTF_8))
+                } ?: error("파일을 열 수 없습니다.")
+                jsonText.length
+            }.onSuccess { bytes ->
+                val kb = String.format("%.1f", bytes / 1024.0)
+                _statusMessage.value = "✅ JSON 데이터 내보내기(Export) 완료 (${kb}KB 저장됨)"
+            }.onFailure { err ->
+                _statusMessage.value = "⚠️ JSON 내보내기 실패: ${err.message}"
+            }
+        }
+    }
+
+    fun importDataFromUri(context: Context, uri: Uri) {
+        viewModelScope.launch {
+            runCatching {
+                val jsonText = context.contentResolver.openInputStream(uri)?.use { input ->
+                    input.readBytes().toString(Charsets.UTF_8)
+                } ?: error("파일을 읽을 수 없습니다.")
+                repository.importAllDataFromJson(jsonText)
+            }.onSuccess { summary ->
+                _statusMessage.value = "✅ JSON 복원 완료: 식단 ${summary.mealsCount}건, 음주 ${summary.drinksCount}건, 운동 ${summary.exercisesCount}건, 체중 ${summary.weightLogsCount}건, InBody ${summary.inBodyCount}건"
+            }.onFailure { err ->
+                _statusMessage.value = "⚠️ JSON 가져오기 실패 (형식 확인 필요): ${err.message}"
+            }
+        }
+    }
+
     private fun downscaleImageToJpeg(context: Context, uri: Uri, maxDim: Int = 1024): ByteArray? {
         val rawBytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
         val bitmap = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size) ?: return rawBytes

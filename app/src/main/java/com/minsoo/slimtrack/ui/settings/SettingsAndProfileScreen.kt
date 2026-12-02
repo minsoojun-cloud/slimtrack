@@ -81,6 +81,9 @@ fun SettingsAndProfileScreen(
     onSaveApiKey: (String) -> Unit,
     onFetchAvailableGemini3Models: (String) -> Unit,
     onRequestHealthPermissions: () -> Unit,
+    backupStatusMessage: String? = null,
+    onExportJsonClick: () -> Unit = {},
+    onImportJsonClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedSexName by rememberSaveable(profile.sex.name) { mutableStateOf(profile.sex.name) }
@@ -348,6 +351,80 @@ fun SettingsAndProfileScreen(
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
                         }
+                    }
+                }
+            }
+        }
+
+        // Section 0.5: JSON Data Export / Import (Full Backup & Restore across devices or Play Store migration)
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "💾 데이터 JSON 백업 · 복원 (Export / Import)",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "식단·음주·운동·체중·InBody·프로필·목표 전체를 JSON 파일로 내보내거나 복원합니다. (API 키 제외)",
+                    fontSize = 10.5.sp,
+                    color = Color(0xFF475569),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!backupStatusMessage.isNullOrBlank() && backupStatusMessage.contains("JSON")) {
+                    Surface(
+                        color = StatusGreenBg,
+                        shape = RoundedCornerShape(7.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, StatusGreenBorder, RoundedCornerShape(7.dp))
+                    ) {
+                        Text(
+                            text = backupStatusMessage,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = StatusGreenText,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = onExportJsonClick,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = "📤 JSON 내보내기",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = onImportJsonClick,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = "📥 JSON 가져오기",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                 }
             }
