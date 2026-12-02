@@ -356,4 +356,27 @@ class SlimTrackDomainTest {
         assertThat(decoded.profile?.startWeightKg).isEqualTo(98.9)
         assertThat(decoded.settings?.fontScalePercent).isEqualTo(135)
     }
+
+    @Test
+    fun `gemini model discovery parses all versions and sorts newest version first`() {
+        val sampleApiJson = """
+            {
+              "models": [
+                {"name": "models/embedding-001", "displayName": "Embedding", "supportedGenerationMethods": ["embedContent"]},
+                {"name": "models/gemini-2.5-flash", "displayName": "Gemini 2.5 Flash", "supportedGenerationMethods": ["generateContent"]},
+                {"name": "models/gemini-3.5-pro-preview", "displayName": "Gemini 3.5 Pro", "supportedGenerationMethods": ["generateContent"]},
+                {"name": "models/gemini-4.0-flash", "displayName": "Gemini 4.0 Flash", "supportedGenerationMethods": ["generateContent"]}
+              ]
+            }
+        """.trimIndent()
+        val client = com.minsoo.slimtrack.data.ai.GeminiClient()
+        val models = client.parseGemini3ModelsFromListResponse(sampleApiJson)
+        assertThat(models.map { it.id }).containsExactly(
+            "gemini-4.0-flash",
+            "gemini-3.5-pro-preview",
+            "gemini-2.5-flash"
+        ).inOrder()
+        assertThat(com.minsoo.slimtrack.data.prefs.Gemini3Catalog.ensureGemini3Model("gemini-2.5-flash")).isEqualTo("gemini-2.5-flash")
+        assertThat(com.minsoo.slimtrack.data.prefs.Gemini3Catalog.ensureGemini3Model("gemini-4.0-flash")).isEqualTo("gemini-4.0-flash")
+    }
 }

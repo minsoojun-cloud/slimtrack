@@ -119,8 +119,8 @@ class GeminiClient(
     }
 
     /**
-     * Queries GET /v1beta/models?key=... and returns all available Gemini 3.x models
-     * that support generateContent. Falls back to Gemini3Catalog.presetModels if none are returned.
+     * Queries GET /v1beta/models?key=...&pageSize=200 and returns all available Gemini models
+     * (2.x, 3.x, 4.x, latest aliases, etc.) that support generateContent, sorted newest version first.
      */
     suspend fun fetchAvailableGemini3Models(apiKey: String): Result<List<GeminiModelOption>> =
         withContext(Dispatchers.IO) {
@@ -128,7 +128,7 @@ class GeminiClient(
                 return@withContext Result.failure(IllegalStateException("먼저 Gemini API 키를 입력해주세요."))
             }
             runCatching {
-                val url = "${baseUrl.trimEnd('/')}/v1beta/models?key=${apiKey.trim()}"
+                val url = "${baseUrl.trimEnd('/')}/v1beta/models?key=${apiKey.trim()}&pageSize=200"
                 val request = Request.Builder().url(url).get().build()
                 httpClient.newCall(request).execute().use { response ->
                     val respBody = response.body?.string().orEmpty()
@@ -144,12 +144,16 @@ class GeminiClient(
         val root = json.parseToJsonElement(rawJson).jsonObject
         val modelsArr = root["models"]?.jsonArray ?: return Gemini3Catalog.presetModels
         val discovered = mutableListOf<GeminiModelOption>()
+        val excludedTokens = listOf("embedding", "aqa", "imagen", "veo", "tts", "audio", "robotics", "computer-use", "bisociative")
+        val versionRegex = Regex("""gemini-(\d+)(?:\.(\d+))?""")
 
         for (elem in modelsArr) {
             val obj = elem.jsonObject
             val rawName = obj["name"]?.jsonPrimitive?.content.orEmpty()
             val id = rawName.removePrefix("models/")
-            if (!id.startsWith("gemini-3")) continue
+            if (!id.startsWith("gemini-")) continue
+            if (id.startsWith("gemini-1.0")) continue
+            if (excludedTokens.any { id.contains(it, ignoreCase = true) }) continue
 
             val methods = obj["supportedGenerationMethods"]?.jsonArray
                 ?.mapNotNull { it.jsonPrimitive.content }
@@ -158,12 +162,22 @@ class GeminiClient(
 
             val displayName = obj["displayName"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() } ?: id
             val description = obj["description"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() }
-                ?: "API에서 확인된 사용 가능 Gemini 3.x 모델"
+                ?: "API 키로 사용 가능한 Gemini 모델"
+            val m = versionRegex.find(id)
+            val verLabel = when {
+                id.contains("latest") -> "최신"
+                m != null -> {
+                    val maj = m.groupValues[1]
+                    val min = m.groupValues[2].ifEmpty { "0" }
+                    "$maj.$min"
+                }
+                else -> "Gemini"
+            }
             val badge = when {
-                id.contains("flash-lite") -> "3.x Lite"
-                id.contains("flash") -> "3.x Flash"
-                id.contains("pro") -> "3.x Pro"
-                else -> "Gemini 3.x"
+                id.contains("flash-lite") -> "$verLabel Lite"
+                id.contains("flash") -> "$verLabel Flash"
+                id.contains("pro") -> "$verLabel Pro"
+                else -> verLabel
             }
             discovered += GeminiModelOption(
                 id = id,
@@ -174,16 +188,29 @@ class GeminiClient(
         }
 
         if (discovered.isEmpty()) return Gemini3Catalog.presetModels
-        // Sort so flash models come first (fastest for meal/OCR), then pro
+
+        fun versionScore(id: String): Double {
+            if (id == "gemini-flash-latest" || id == "gemini-pro-latest") return 99.0
+            val m = versionRegex.find(id) ?: return 0.0
+            val maj = m.groupValues[1].toDoubleOrNull() ?: 0.0
+            val min = m.groupValues[2].toDoubleOrNull() ?: 0.0
+            return maj * 100.0 + min
+        }
+
+        // Sort newest Gemini version first (e.g. latest alias / 4.x / 3.x / 2.5 / 2.0),
+        // then prefer flash (non-lite) -> pro -> lite, and stable over exp/preview within same tier.
         return discovered.sortedWith(
-            compareBy<GeminiModelOption> {
-                when {
-                    it.id == "gemini-3-flash-preview" -> 0
-                    it.id.contains("flash") && !it.id.contains("lite") -> 1
-                    it.id.contains("pro") -> 2
-                    else -> 3
+            compareByDescending<GeminiModelOption> { versionScore(it.id) }
+                .thenBy {
+                    when {
+                        it.id.contains("flash") && !it.id.contains("lite") -> 0
+                        it.id.contains("pro") -> 1
+                        it.id.contains("lite") -> 2
+                        else -> 3
+                    }
                 }
-            }.thenBy { it.id }
+                .thenBy { if (it.id.contains("exp") || it.id.contains("preview")) 1 else 0 }
+                .thenBy { it.id }
         )
     }
 
@@ -393,7 +420,7 @@ class GeminiClient(
                 }
             }
         }
-        throw lastError ?: IOException("사용 가능한 Gemini 3.x 모델을 찾을 수 없습니다.")
+        throw lastError ?: IOException("사용 가능한 Gemini 모델을 찾을 수 없습니다.")
     }
 
     private fun callGenerateContent(

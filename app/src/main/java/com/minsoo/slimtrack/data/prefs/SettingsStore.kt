@@ -20,50 +20,42 @@ data class GeminiModelOption(
 )
 
 object Gemini3Catalog {
-    const val DEFAULT_MODEL_ID = "gemini-3-flash-preview"
+    const val DEFAULT_MODEL_ID = "gemini-2.5-flash"
 
     val presetModels: List<GeminiModelOption> = listOf(
         GeminiModelOption(
-            id = "gemini-3-flash-preview",
-            titleKo = "Gemini 3 Flash (기본 추천)",
-            badgeKo = "3.0 Flash",
+            id = "gemini-2.5-flash",
+            titleKo = "Gemini 2.5 Flash (안정 기본)",
+            badgeKo = "2.5 Flash",
             descKo = "빠른 식사 사진/InBody OCR 분석 및 코칭"
         ),
         GeminiModelOption(
-            id = "gemini-3.1-pro-preview",
-            titleKo = "Gemini 3.1 Pro",
-            badgeKo = "3.1 Pro",
+            id = "gemini-2.5-pro",
+            titleKo = "Gemini 2.5 Pro",
+            badgeKo = "2.5 Pro",
             descKo = "고정밀 음식 영양소 추론 및 심층 코칭"
         ),
         GeminiModelOption(
-            id = "gemini-3-pro-preview",
-            titleKo = "Gemini 3.0 Pro",
-            badgeKo = "3.0 Pro",
-            descKo = "멀티모달 정밀 이미지 분석"
+            id = "gemini-3-flash-preview",
+            titleKo = "Gemini 3 Flash Preview",
+            badgeKo = "3.0 Flash",
+            descKo = "차세대 고속 멀티모달 모델"
         ),
         GeminiModelOption(
-            id = "gemini-3.1-flash-lite-preview",
-            titleKo = "Gemini 3.1 Flash Lite",
-            badgeKo = "3.1 Lite",
-            descKo = "초고속·저지연 응답"
-        ),
-        GeminiModelOption(
-            id = "gemini-3.8-flash",
-            titleKo = "Gemini 3.8 Flash",
-            badgeKo = "3.8 Flash",
-            descKo = "최신 3.x 세대 고속 모델"
+            id = "gemini-3.1-pro-preview",
+            titleKo = "Gemini 3.1 Pro Preview",
+            badgeKo = "3.1 Pro",
+            descKo = "최신 고정밀 추론 모델"
         )
     )
 
     /**
-     * Migrates any legacy 1.x / 2.x model name (e.g. gemini-2.5-flash) to Gemini 3.x default.
+     * Normalizes any Gemini model ID (strips "models/" prefix).
+     * Allows any version available to the user's API key (2.x, 3.x, 4.x, latest aliases, etc.).
      */
     fun ensureGemini3Model(rawModel: String?): String {
         val clean = rawModel?.trim()?.removePrefix("models/").orEmpty()
-        if (clean.isBlank() || clean.startsWith("gemini-2") || clean.startsWith("gemini-1")) {
-            return DEFAULT_MODEL_ID
-        }
-        return clean
+        return if (clean.isBlank()) DEFAULT_MODEL_ID else clean
     }
 }
 

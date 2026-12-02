@@ -487,7 +487,7 @@ fun MealAndDrinkScreen(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                         Text(
-                            text = "Gemini 3.x가 음식 칼로리를 검색하여 자동 저장 중...",
+                            text = "Gemini AI가 음식 칼로리를 검색하여 자동 저장 중...",
                             fontSize = 12.sp,
                             maxLines = 1,
                             softWrap = false

@@ -374,9 +374,17 @@ class MainViewModel(
             _isFetchingModels.value = false
             res.onSuccess { list ->
                 _availableGemini3Models.value = list
-                _modelFetchMessage.value = "✅ 사용 가능한 Gemini 3.x 모델 ${list.size}개 확인됨"
+                val currentSettings = dashboardState.value?.settings
+                val currentModel = currentSettings?.geminiModel
+                val latestModel = list.firstOrNull()?.id
+                if (currentSettings != null && latestModel != null && list.none { it.id == currentModel }) {
+                    repository.settingsStore.updateSettings(currentSettings.copy(geminiModel = latestModel))
+                    _modelFetchMessage.value = "✅ API 키 최신 Gemini 모델 ${list.size}개 확인 · [${latestModel}] 자동 선택됨"
+                } else {
+                    _modelFetchMessage.value = "✅ API 키로 사용 가능한 Gemini 모델 ${list.size}개 확인됨 (최신순)"
+                }
             }.onFailure { err ->
-                _modelFetchMessage.value = "⚠️ 조회 실패 (기본 3.x 목록 표시): ${err.message}"
+                _modelFetchMessage.value = "⚠️ 조회 실패 (기본 목록 표시): ${err.message}"
             }
         }
     }

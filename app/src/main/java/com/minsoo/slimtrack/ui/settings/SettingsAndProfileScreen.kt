@@ -222,7 +222,7 @@ fun SettingsAndProfileScreen(
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "⚙ 프로필 · 시작일 · 3단계 목표 · Gemini 3.x 설정",
+                    text = "⚙ 프로필 · 시작일 · 3단계 목표 · Gemini AI 설정",
                     fontSize = 15.5.sp,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
@@ -766,7 +766,7 @@ fun SettingsAndProfileScreen(
             }
         }
 
-        // Section 3: Compact Gemini 3.x Select Box & API Key
+        // Section 3: Compact Gemini Model Select Box & API Key
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -779,7 +779,7 @@ fun SettingsAndProfileScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "🤖 Gemini 3.x 모델 선택박스 & API 키",
+                        text = "🤖 Gemini 최신 모델 선택 & API 키",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -820,7 +820,7 @@ fun SettingsAndProfileScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "선택된 Gemini 3.x 모델",
+                                    text = "선택된 Gemini 모델 (목록 갱신 시 최신순 조회)",
                                     fontSize = 10.sp,
                                     color = Color(0xFF475569),
                                     maxLines = 1,
@@ -877,7 +877,7 @@ fun SettingsAndProfileScreen(
                                     selectedModelId = option.id
                                     modelDropdownExpanded = false
                                     autoPersistAll()
-                                    savedBanner = "✅ Gemini 3.x 모델이 [${option.id}]로 변경·저장되었습니다."
+                                    savedBanner = "✅ Gemini 모델이 [${option.id}]로 변경·저장되었습니다."
                                 }
                             )
                         }
